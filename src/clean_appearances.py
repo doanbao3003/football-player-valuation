@@ -59,8 +59,16 @@ data/processed/appearances_clean.csv   — appearances đã sạch + cột seaso
 data/processed/performance_by_player_season.csv — tổng hợp theo (player_id, season)
 """
 
+import sys
 import pandas as pd
 import numpy as np
+
+# Đảm bảo UTF-8 khi chạy trên terminal Windows (tránh lỗi charmap cp1252)
+if sys.stdout.encoding and sys.stdout.encoding.lower() != "utf-8":
+    try:
+        sys.stdout.reconfigure(encoding="utf-8")
+    except Exception:
+        pass
 
 # ---------------------------------------------------------------------------
 # Cấu hình
