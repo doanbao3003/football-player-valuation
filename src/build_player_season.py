@@ -69,9 +69,18 @@ BƯỚC 6 — Kiểm tra toàn bộ, ghi JOIN report
 data/processed/player_season.csv
 """
 
+import os
+import sys
 import pandas as pd
 import numpy as np
 from typing import Dict
+
+# 1. Đảm bảo UTF-8 khi in log trên terminal Windows
+if sys.stdout.encoding and sys.stdout.encoding.lower() != "utf-8":
+    try:
+        sys.stdout.reconfigure(encoding="utf-8")
+    except Exception:
+        pass
 
 # ---------------------------------------------------------------------------
 # Cấu hình
@@ -97,13 +106,15 @@ REQUIRED_AFTER_STEP = {
 # ---------------------------------------------------------------------------
 
 def check_schema(df: pd.DataFrame, required: set, label: str) -> None:
+    """Kiểm tra sự hiện diện của các cột bắt buộc."""
     missing = required - set(df.columns)
     if missing:
-        raise ValueError(f"[{label}] Thiếu cột: {missing} | Có: {list(df.columns)}")
+        raise ValueError(f"[{label}] Thiếu cột bắt buộc: {missing} | Thực tế: {list(df.columns)}")
     print(f"[schema OK] {label}")
 
 
 def log_join(label: str, before: int, after: int, unmatched: int, duplicates: int = 0) -> None:
+    """In báo cáo định lượng sau mỗi bước JOIN."""
     print(
         f"\n[JOIN REPORT] {label}\n"
         f"  Trước JOIN : {before:>10,} dòng\n"
@@ -114,45 +125,8 @@ def log_join(label: str, before: int, after: int, unmatched: int, duplicates: in
 
 
 def count_unmatched(left: pd.DataFrame, right: pd.DataFrame, key: str) -> int:
-    """Đếm số key trong left không có trong right."""
-    return (~left[key].isin(right[key])).sum()
-
-
-def transfer_season_to_int(s: pd.Series) -> pd.Series:
-    """
-    Chuyển transfer_season dạng "23/24" → 2023 (năm bắt đầu mùa).
-    Cũng xử lý "2023/24" và "2023-24".
-    """
-    def parse(val):
-        if pd.isna(val):
-            return pd.NA
-        val = str(val).strip()
-        # "23/24" hoặc "2023/24" hoặc "2023-24"
-        for sep in ["/", "-"]:
-            if sep in val:
-                year_part = val.split(sep)[0].strip()
-                if len(year_part) == 2:          # "23" → 2023
-                    return int("20" + year_part)
-                elif len(year_part) == 4:         # "2023" → 2023
-                    return int(year_part)
-        # Fallback: thử parse thẳng
-        try:
-            return int(val)
-        except ValueError:
-            return pd.NA
-    return s.map(parse)
-
-
-def date_to_season(dates: pd.Series) -> pd.Series:
-    """
-    Quy đổi date → season (int).
-    Mùa bóng đá châu Âu: tháng 7 năm Y đến tháng 6 năm Y+1 → season = Y.
-    Ví dụ: 2023-10-15 → 2023 | 2024-04-20 → 2023
-    """
-    dates = pd.to_datetime(dates, errors="coerce")
-    return dates.apply(
-        lambda d: d.year if (not pd.isna(d) and d.month >= 7) else (d.year - 1 if not pd.isna(d) else pd.NA)
-    )
+    """Đếm số giá trị khóa trong left không tồn tại trong right."""
+    return int((~left[key].isin(right[key])).sum())
 
 
 # ---------------------------------------------------------------------------
@@ -187,27 +161,32 @@ def load_all(processed_dir: str, raw_dir: str) -> Dict[str, pd.DataFrame]:
 
 def build_valuation_season(val_clean: pd.DataFrame) -> pd.DataFrame:
     """
-    Từ valuations_clean, chọn một valuation đại diện cho mỗi (player_id, season).
-
-    Chiến lược: lấy valuation có date gần cuối season nhất (tháng 6)
-    → tức là valuation mới nhất trong season đó.
-    Nếu player có nhiều valuation trong season: giữ dòng max(date).
+    Từ valuations_clean, lấy một đợt định giá đại diện cho mỗi (player_id, season).
+    Chiến lược: Lấy đợt định giá mới nhất (cuối mùa) của mùa giải đó.
     """
-    check_schema(val_clean, {"player_id", "date", "market_value_in_eur"}, "valuations_clean")
+    check_schema(val_clean, {"player_id", "date", "market_value_in_eur", "season"}, "valuations_clean")
 
     val = val_clean.copy()
     val["date"] = pd.to_datetime(val["date"], errors="coerce")
-    val = val.dropna(subset=["player_id", "date"])
-    val["season"] = date_to_season(val["date"])
-    val = val.dropna(subset=["season"])
+    val = val.dropna(subset=["player_id", "date", "season"])
+    val["player_id"] = val["player_id"].astype(int)
     val["season"] = val["season"].astype(int)
 
-    # Chỉ giữ valuation cuối season (max date)
+    # Sắp xếp theo ngày tăng dần và giữ lại đợt định giá cuối cùng của mùa
     val = (
-        val.sort_values("date")
+        val.sort_values(["player_id", "season", "date"])
            .drop_duplicates(subset=["player_id", "season"], keep="last")
+           .reset_index(drop=True)
     )
-    print(f"[step1] player_id × season sau dedup: {len(val):,}")
+
+    keep_cols = [
+        "player_id", "season", "date", "market_value_in_eur",
+        "current_club_id", "player_club_domestic_competition_id"
+    ]
+    keep_cols = [c for c in keep_cols if c in val.columns]
+    val = val[keep_cols].rename(columns={"date": "valuation_date"})
+
+    print(f"[step 1] Bảng nền (player_id x season) từ valuations: {len(val):,} dòng")
     return val
 
 
@@ -217,34 +196,30 @@ def build_valuation_season(val_clean: pd.DataFrame) -> pd.DataFrame:
 
 def join_players(base: pd.DataFrame, players: pd.DataFrame) -> pd.DataFrame:
     """
-    LEFT JOIN base ← players trên player_id.
-    Tính age_at_season_end = tuổi tính đến 30/6 của season.
+    LEFT JOIN base <- players trên player_id.
+    Tính biến dẫn xuất age tại thời điểm kết thúc mùa giải (30/06).
     """
-    check_schema(players, {"player_id", "date_of_birth", "position"}, "players")
+    check_schema(players, {"player_id", "date_of_birth", "position"}, "players_clean")
+
+    p = players.drop_duplicates(subset=["player_id"]).copy()
+    p["player_id"] = p["player_id"].astype(int)
 
     cols_keep = [
-        "player_id", "date_of_birth", "position", "sub_position",
-        "foot", "height_in_cm",
-        "country_of_citizenship", "country_of_birth",
+        "player_id", "name", "date_of_birth", "position", "sub_position",
+        "foot", "height_in_cm", "country_of_citizenship"
     ]
-    cols_keep = [c for c in cols_keep if c in players.columns]
-    p = players[cols_keep].drop_duplicates(subset=["player_id"])
+    cols_keep = [c for c in cols_keep if c in p.columns]
 
-    n_unmatched = count_unmatched(base, p, "player_id")
     before = len(base)
-    merged = base.merge(p, on="player_id", how="left")
+    n_unmatched = count_unmatched(base, p, "player_id")
+    merged = base.merge(p[cols_keep], on="player_id", how="left")
 
-    # Tính age tại thời điểm 30/6 cuối season
+    # Tính age tại thời điểm 30/06 kết thúc mùa giải
     merged["date_of_birth"] = pd.to_datetime(merged["date_of_birth"], errors="coerce")
-    merged["season_end_date"] = pd.to_datetime(
-        merged["season"].astype(str) + "-06-30", errors="coerce"
-    )
-    merged["age"] = (
-        (merged["season_end_date"] - merged["date_of_birth"]).dt.days / 365.25
-    ).round(1)
+    season_end = pd.to_datetime(merged["season"].astype(str) + "-06-30", errors="coerce")
+    merged["age"] = ((season_end - merged["date_of_birth"]).dt.days / 365.25).round(1)
 
-    log_join("base ← players", before, len(merged), n_unmatched,
-             duplicates=len(merged) - before)
+    log_join("base <- players (player_id)", before, len(merged), n_unmatched, duplicates=len(merged) - before)
     return merged
 
 
@@ -254,35 +229,36 @@ def join_players(base: pd.DataFrame, players: pd.DataFrame) -> pd.DataFrame:
 
 def join_performance(base: pd.DataFrame, perf: pd.DataFrame) -> pd.DataFrame:
     """
-    LEFT JOIN base ← performance_by_player_season.
-    Khóa: (player_id, season) — cả hai bên đều có sẵn cột này.
+    LEFT JOIN base <- performance_by_player_season trên (player_id, season).
     """
     if perf.empty:
-        print("[WARN] performance_by_player_season trống — bỏ qua bước 3.")
+        print("[WARN] performance trống — bỏ qua bước 3.")
         return base
 
-    check_schema(perf, {"player_id", "season"}, "performance")
+    check_schema(perf, {"player_id", "season", "minutes_played"}, "performance_by_player_season")
+    
+    p = perf.drop_duplicates(subset=["player_id", "season"]).copy()
+    p["player_id"] = p["player_id"].astype(int)
+    p["season"] = p["season"].astype(int)
 
     perf_cols = [
-        "player_id", "season",
-        "appearances", "minutes_played", "goals", "assists",
-        "yellow_cards", "red_cards",
-        "goals_per_90", "assists_per_90",
-        "top_competition_id",
+        "player_id", "season", "appearances", "minutes_played",
+        "goals", "assists", "yellow_cards", "red_cards",
+        "goals_per_90", "assists_per_90", "top_competition_id", "player_club_id"
     ]
-    perf_cols = [c for c in perf_cols if c in perf.columns]
-    p = perf[perf_cols].drop_duplicates(subset=["player_id", "season"])
+    perf_cols = [c for c in perf_cols if c in p.columns]
 
-    n_unmatched_left = count_unmatched(base, p.rename(columns={"player_id": "p"}), "player_id")
     before = len(base)
-    merged = base.merge(p, on=["player_id", "season"], how="left")
+    # Kiểm tra unmatched khóa ghép (player_id, season)
+    indicator_check = base[["player_id", "season"]].merge(
+        p[["player_id", "season"]], on=["player_id", "season"], how="left", indicator=True
+    )
+    n_unmatched = int((indicator_check["_merge"] == "left_only").sum())
+
+    merged = base.merge(p[perf_cols], on=["player_id", "season"], how="left")
     dupes = len(merged) - before
 
-    log_join("base ← performance (player_id × season)", before, len(merged),
-             unmatched=base[["player_id", "season"]].merge(
-                 p[["player_id", "season"]], how="left", indicator=True
-             )["_merge"].eq("left_only").sum(),
-             duplicates=dupes)
+    log_join("base <- performance (player_id x season)", before, len(merged), n_unmatched, duplicates=dupes)
     return merged
 
 
@@ -292,60 +268,43 @@ def join_performance(base: pd.DataFrame, perf: pd.DataFrame) -> pd.DataFrame:
 
 def join_transfers(base: pd.DataFrame, transfers: pd.DataFrame) -> pd.DataFrame:
     """
-    LEFT JOIN base ← transfers.
-
-    Khóa: player_id + season (chuyển đổi từ transfer_season sang int).
-    Nếu một player có nhiều transfer trong một season:
-    → Lấy dòng có transfer_fee cao nhất (quyết định nhóm: đại diện cho chuyển nhượng
-      quan trọng nhất; ghi lại ở đây để cả nhóm biết).
-
-    Cột lấy: transfer_fee, market_value_in_eur (tại thời điểm transfer),
-              from_club_id, to_club_id, is_free, is_loan.
+    LEFT JOIN base <- transfers_clean trên (player_id, season).
+    Nếu cầu thủ chuyển nhượng nhiều lần trong mùa: ưu tiên thương vụ có phí cao nhất.
     """
     if transfers.empty:
         print("[WARN] transfers_clean trống — bỏ qua bước 4.")
         return base
 
-    check_schema(transfers, {"player_id", "transfer_date", "transfer_fee"}, "transfers_clean")
-
+    check_schema(transfers, {"player_id", "season", "transfer_fee", "transfer_type"}, "transfers_clean")
+    
     tr = transfers.copy()
-
-    # Chuẩn hóa transfer_season → season_int
-    if "transfer_season" in tr.columns:
-        tr["season"] = transfer_season_to_int(tr["transfer_season"])
-    else:
-        # Fallback: dùng transfer_date
-        tr["transfer_date"] = pd.to_datetime(tr["transfer_date"], errors="coerce")
-        tr["season"] = date_to_season(tr["transfer_date"])
-
-    tr = tr.dropna(subset=["player_id", "season"])
+    tr["player_id"] = tr["player_id"].astype(int)
     tr["season"] = tr["season"].astype(int)
-    tr["transfer_fee"] = pd.to_numeric(tr["transfer_fee"], errors="coerce")
 
-    # Nếu nhiều transfer trong season: lấy fee cao nhất
+    # Sắp xếp để lấy thương vụ lớn nhất trong mùa
     tr_agg = (
-        tr.sort_values("transfer_fee", na_position="last")
+        tr.sort_values(["player_id", "season", "transfer_fee", "transfer_date"], na_position="first")
           .drop_duplicates(subset=["player_id", "season"], keep="last")
+          .reset_index(drop=True)
     )
 
-    transfer_cols = [
-        "player_id", "season", "transfer_fee",
-        "from_club_id", "to_club_id",
-        "from_club_name", "to_club_name",
-        "is_free", "is_loan",
+    tr_cols = [
+        "player_id", "season", "transfer_date", "transfer_fee",
+        "transfer_type", "is_free", "from_club_id", "to_club_id",
+        "from_club_name", "to_club_name"
     ]
-    transfer_cols = [c for c in transfer_cols if c in tr_agg.columns]
+    tr_cols = [c for c in tr_cols if c in tr_agg.columns]
 
-    n_before = len(base)
-    merged = base.merge(tr_agg[transfer_cols], on=["player_id", "season"], how="left")
-    dupes = len(merged) - n_before
-
-    unmatched = base[["player_id", "season"]].merge(
-        tr_agg[["player_id", "season"]], how="left", indicator=True
-    )["_merge"].eq("left_only").sum()
-
-    log_join("base ← transfers (player_id × season)", n_before, len(merged),
-             unmatched=unmatched, duplicates=dupes)
+    before = len(base)
+    indicator_check = base[["player_id", "season"]].merge(
+        tr_agg[["player_id", "season"]], on=["player_id", "season"], how="left", indicator=True
+    )
+    n_unmatched = int((indicator_check["_merge"] == "left_only").sum())
+    
+    merged = base.merge(tr_agg[tr_cols], on=["player_id", "season"], how="left")
+    dupes = len(merged) - before
+    
+    log_join("base <- transfers (player_id x season)", before, len(merged), n_unmatched, duplicates=dupes)
     return merged
 
 
@@ -355,96 +314,105 @@ def join_transfers(base: pd.DataFrame, transfers: pd.DataFrame) -> pd.DataFrame:
 
 def join_competitions(base: pd.DataFrame, comps: pd.DataFrame) -> pd.DataFrame:
     """
-    LEFT JOIN base ← competitions trên top_competition_id = competition_id.
-    Cột top_competition_id đến từ performance_by_player_season.
+    LEFT JOIN base <- competitions_clean trên top_competition_id = competition_id.
     """
     if comps.empty or "top_competition_id" not in base.columns:
-        print("[WARN] competitions trống hoặc thiếu top_competition_id — bỏ qua bước 5.")
+        print("[WARN] Thiếu top_competition_id — bỏ qua bước 5.")
         return base
 
-    check_schema(comps, {"competition_id", "name"}, "competitions")
+    check_schema(comps, {"competition_id", "tier_group"}, "competitions_clean")
 
-    comp_cols = [c for c in ["competition_id", "name", "sub_type", "type",
-                              "country_name", "confederation"] if c in comps.columns]
-    c = comps[comp_cols].drop_duplicates(subset=["competition_id"])
-    c = c.rename(columns={
+    c = comps.drop_duplicates(subset=["competition_id"]).copy()
+    rename_dict = {
         "name": "competition_name",
         "sub_type": "competition_sub_type",
         "type": "competition_type_broad",
         "country_name": "competition_country",
-    })
+    }
+    c = c.rename(columns=rename_dict)
+
+    keep_cols = [
+        "competition_id", "competition_name", "competition_sub_type",
+        "competition_country", "tier_group", "is_top_5_league"
+    ]
+    keep_cols = [col for col in keep_cols if col in c.columns]
 
     before = len(base)
     merged = base.merge(
-        c, left_on="top_competition_id", right_on="competition_id", how="left"
+        c[keep_cols], left_on="top_competition_id", right_on="competition_id", how="left"
     )
-    # Bỏ cột competition_id trùng
-    if "competition_id" in merged.columns and "top_competition_id" in merged.columns:
+    if "competition_id" in merged.columns:
         merged = merged.drop(columns=["competition_id"])
 
-    unmatched = base["top_competition_id"].notna() & \
-                (~base["top_competition_id"].isin(c["competition_id"]))
-    log_join("base ← competitions (top_competition_id)", before, len(merged),
-             unmatched=int(unmatched.sum()), duplicates=len(merged) - before)
-    return merged
+    has_comp = base["top_competition_id"].notna()
+    n_unmatched = int((has_comp & (~base["top_competition_id"].isin(c["competition_id"]))).sum())
 
+    log_join("base <- competitions (top_competition_id)", before, len(merged), n_unmatched, duplicates=len(merged) - before)
+    return merged
 
 # ---------------------------------------------------------------------------
 # BƯỚC 6 — Kiểm tra cuối & lưu
 # ---------------------------------------------------------------------------
 
 def validate_player_season(df: pd.DataFrame) -> None:
-    """Kiểm tra cơ bản trước khi lưu."""
-    print("\n[validate] === KIỂM TRA CUỐI ===")
-    print(f"  Tổng dòng        : {len(df):,}")
-    print(f"  Unique player_id : {df['player_id'].nunique():,}")
-    print(f"  Unique season    : {sorted(df['season'].dropna().unique().tolist())}")
+    """Kiểm tra tính nhất quán trước khi lưu bảng trung tâm."""
+    print("\n" + "=" * 60)
+    print(" BÁO CÁO KIỂM TRA TOÀN VẸN DATASET TRUNG TÂM (player_season) ")
+    print("=" * 60)
+    print(f"Tổng số dòng quan sát (player-season): {len(df):,}")
+    print(f"Số lượng cầu thủ duy nhất (player_id): {df['player_id'].nunique():,}")
+    print(f"Khoảng mùa giải ghi nhận             : {df['season'].min()} -> {df['season'].max()}")
 
-    # Duplicate theo (player_id, season)
-    n_dup = df.duplicated(subset=["player_id", "season"]).sum()
-    print(f"  Duplicate (player_id, season): {n_dup:,}")
+    n_dup = int(df.duplicated(subset=["player_id", "season"]).sum())
+    print(f"Số dòng trùng lặp (player_id, season): {n_dup:,}")
     if n_dup > 0:
-        print("  [WARN] Có duplicate — cần kiểm tra lại logic JOIN!")
+        print("[CẢNH BÁO NGUY HIỂM] Xuất hiện duplicate khóa chính!")
+    else:
+        print("[XÁC NHẬN] Khóa chính (player_id, season) duy nhất 100%.")
 
-    # Missing rate các cột quan trọng
-    for col in ["market_value_in_eur", "age", "position", "minutes_played", "transfer_fee"]:
+    print("-" * 60)
+    print("Tỷ lệ Missing trên các biến cốt lõi:")
+    core_cols = ["market_value_in_eur", "age", "position", "minutes_played", "transfer_fee"]
+    for col in core_cols:
         if col in df.columns:
             pct = df[col].isna().mean() * 100
-            print(f"  Missing {col:30s}: {pct:.1f}%")
-
+            print(f"  - {col:25s}: {pct:5.2f}%")
+    print("=" * 60 + "\n")
 
 # ---------------------------------------------------------------------------
 # Main
 # ---------------------------------------------------------------------------
 
 def main():
-    dfs = load_all(OUT_DIR, RAW_DIR)
+    print("[main] Đang nạp các tập dữ liệu sạch từ data/processed/...")
+    
+    val_clean = pd.read_csv(f"{OUT_DIR}/valuations_clean.csv", low_memory=False)
+    players_clean = pd.read_csv(f"{OUT_DIR}/players_clean.csv", low_memory=False)
+    perf_clean = pd.read_csv(f"{OUT_DIR}/performance_by_player_season.csv", low_memory=False)
+    transfers_clean = pd.read_csv(f"{OUT_DIR}/transfers_clean.csv", low_memory=False)
+    comps_clean = pd.read_csv(f"{OUT_DIR}/competitions_clean.csv", low_memory=False)
 
-    # BƯỚC 1
-    base = build_valuation_season(dfs["valuations_clean"])
+    # 1. Bảng nền từ Valuations
+    base = build_valuation_season(val_clean)
 
-    # BƯỚC 2
-    if not dfs["players"].empty:
-        base = join_players(base, dfs["players"])
+    # 2. Ghép Players
+    base = join_players(base, players_clean)
 
-    # BƯỚC 3
-    if not dfs["performance"].empty:
-        base = join_performance(base, dfs["performance"])
+    # 3. Ghép Performance
+    base = join_performance(base, perf_clean)
 
-    # BƯỚC 4
-    if not dfs["transfers_clean"].empty:
-        base = join_transfers(base, dfs["transfers_clean"])
+    # 4. Ghép Transfers
+    base = join_transfers(base, transfers_clean)
 
-    # BƯỚC 5
-    if not dfs["competitions"].empty:
-        base = join_competitions(base, dfs["competitions"])
+    # 5. Ghép Competitions
+    base = join_competitions(base, comps_clean)
 
-    # BƯỚC 6
+    # 6. Kiểm tra & Lưu kết quả
     validate_player_season(base)
 
-    out_path = f"{OUT_DIR}/player_season.csv"
-    base.to_csv(out_path, index=False)
-    print(f"\n[save] {out_path} — {len(base):,} dòng, {base.shape[1]} cột")
+    out_file = f"{OUT_DIR}/player_season.csv"
+    base.to_csv(out_file, index=False)
+    print(f"[THÀNH CÔNG] Đã lưu dataset trung tâm tại: {out_file} ({len(base):,} dòng, {base.shape[1]} cột)")
 
 
 if __name__ == "__main__":

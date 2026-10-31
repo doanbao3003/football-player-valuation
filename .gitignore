@@ -56,3 +56,10 @@ desktop.ini
 *.log
 *.tmp
 *.bak
+
+# =============================
+# Tài liệu tham khảo
+# =============================
+docs
+
+powershell.bat
