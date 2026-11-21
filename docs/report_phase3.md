@@ -125,15 +125,15 @@ Thoại đã hoàn thành 100% khối lượng công việc P2 vượt tiến đ
 
 Nguyễn Quang Phát thực hiện P3 trên 34.423 cặp cầu thủ và mùa. Mô hình dự báo định giá mùa kế tiếp tại cuối mùa hiện tại. Tập huấn luyện gồm mùa 2021 trở về trước, tập thẩm định là mùa 2022 và tập kiểm thử gồm mùa 2023 và 2024.
 
-Cấu hình P3 dùng định giá hiện tại, định giá mùa trước nếu có, tuổi từ ngày sinh tại thời điểm cuối mùa và chỉ số thi đấu đã ghi nhận trong mùa hiện tại. Ridge và HistGradientBoosting giữ siêu tham số của P2. Mỗi pipeline chỉ fit trên tập huấn luyện và dự đoán giá trị bằng EUR. P3 giữ kết quả tái lập cấu hình P2 trong notebook để đối chiếu. Một số đặc trưng CLB và hồ sơ của P2 đến từ bản chụp không có mốc lịch sử, và dữ liệu đầu vào đã điền khuyết một số cột trước khi chia tập. Đây là lý do dùng cấu hình P3 làm kết quả chính.
+Cấu hình P3 dùng định giá hiện tại, định giá mùa trước nếu có và tuổi tại ngày chốt 30/06. Chỉ số thi đấu được tổng hợp lại từ `appearances_clean.csv`. Ngày từ `data/raw/games.csv` giúp loại các trận sau 30/06 khỏi cùng mùa. Các chỉ số bàn thắng và kiến tạo trên 90 phút chỉ được tính khi cầu thủ có đủ 90 phút tính đến ngày chốt. Ridge và HistGradientBoosting giữ siêu tham số của P2. Mỗi pipeline chỉ fit trên tập huấn luyện và dự đoán giá trị bằng EUR. P3 giữ kết quả tái lập cấu hình P2 trong notebook để đối chiếu. Bảng đối chiếu P2 dùng các chỉ số thi đấu theo mùa từ dữ liệu bàn giao. Một số trận trong các chỉ số đó diễn ra sau 30/06. Một số cột CLB và hồ sơ đến từ bản chụp không có mốc lịch sử. Đây là lý do dùng cấu hình P3 làm kết quả chính.
 
 | Mô hình | R² test | MAE | RMSE | MedAE |
 | :--- | ---: | ---: | ---: | ---: |
 | Giá mùa hiện tại (baseline) | 0,8168 | 1,1617 | 3,6722 | 0,2000 |
-| Ridge | **0,8266** | **1,0746** | **3,5726** | 0,1717 |
-| HistGradientBoosting | 0,7757 | 1,1183 | 4,0631 | **0,1639** |
+| Ridge | **0,8264** | **1,0747** | **3,5742** | 0,1715 |
+| HistGradientBoosting | 0,7754 | 1,1183 | 4,0654 | **0,1641** |
 
-Đơn vị của ba chỉ số sai số là triệu EUR. Ridge có MAE thấp nhất trong hai mô hình trên validation (0,8916 triệu EUR), nên được chọn để chẩn đoán sai số. Trên test, MAE của Ridge giảm **7,50%** so với baseline. Kết quả theo mùa cũng cho thấy MAE của Ridge thấp hơn baseline ở cả 2023 và 2024. HistGradientBoosting có sai số trung vị thấp nhất và RMSE cao nhất, cho thấy những sai số lớn ảnh hưởng nhiều hơn đến kết quả của mô hình này.
+Đơn vị của ba chỉ số sai số là triệu EUR. Ridge có MAE thấp nhất trong hai mô hình trên validation (0,8923 triệu EUR), nên được chọn để chẩn đoán sai số. Trên test, MAE của Ridge giảm **7,49%** so với baseline. Kết quả theo mùa cũng cho thấy MAE của Ridge thấp hơn baseline ở cả 2023 và 2024. HistGradientBoosting có sai số trung vị thấp nhất và RMSE cao nhất, cho thấy những sai số lớn ảnh hưởng nhiều hơn đến kết quả của mô hình này.
 
 ## 9. Phân tích sai số
 
@@ -141,24 +141,24 @@ Hình phần dư thể hiện chênh lệch giữa giá thực tế và giá d�
 
 | Nhóm tuổi | Số cặp | MAE Ridge | MAE baseline |
 | :--- | ---: | ---: | ---: |
-| Dưới 21 | 5.217 | 1,6173 | 1,6448 |
-| 21 đến 24 | 11.107 | 1,3886 | 1,3370 |
-| 25 đến 28 | 9.815 | 1,0766 | 1,1536 |
+| Dưới 21 | 5.217 | 1,6172 | 1,6448 |
+| 21 đến 24 | 11.107 | 1,3888 | 1,3370 |
+| 25 đến 28 | 9.815 | 1,0769 | 1,1536 |
 | 29 đến 32 | 5.801 | 0,3792 | 0,7649 |
-| 33 trở lên | 2.482 | 0,1459 | 0,3220 |
-| Chưa rõ | 1 | 0,1600 | 0,1250 |
+| 33 trở lên | 2.482 | 0,1460 | 0,3220 |
+| Chưa rõ | 1 | 0,1589 | 0,1250 |
 
-MAE tính theo triệu EUR. Ridge có MAE lớn nhất ở nhóm dưới 21 tuổi. Ở nhóm 21 đến 24 tuổi, Ridge còn sai nhiều hơn baseline. Trong bốn vị trí chính, tiền đạo có MAE Ridge cao nhất (1,3451 triệu EUR, 9.276 cặp) và thủ môn có MAE thấp nhất (0,5023 triệu EUR, 3.857 cặp). Cả hai vị trí đều cải thiện so với baseline. [Biểu đồ sai số theo tuổi và vị trí](../results/figures/q6_slicing_error_analysis.png)
+MAE tính theo triệu EUR. Ridge có MAE lớn nhất ở nhóm dưới 21 tuổi. Ở nhóm 21 đến 24 tuổi, Ridge còn sai nhiều hơn baseline. Trong bốn vị trí chính, tiền đạo có MAE Ridge cao nhất (1,3448 triệu EUR, 9.276 cặp) và thủ môn có MAE thấp nhất (0,5023 triệu EUR, 3.857 cặp). Cả hai vị trí đều cải thiện so với baseline. [Biểu đồ sai số theo tuổi và vị trí](../results/figures/q6_slicing_error_analysis.png)
 
 ### Ba dự đoán lệch nhất
 
 | Cầu thủ | Mùa đầu | Giá mùa đầu | Giá dự đoán | Giá thực tế mùa sau | Phần dư |
 | :--- | ---: | ---: | ---: | ---: | ---: |
-| Lamine Yamal | 2023 | 90,00 | 104,23 | 200,00 | +95,77 |
-| Yan Diomande | 2024 | 1,50 | 2,10 | 90,00 | +87,90 |
-| Vitinha | 2024 | 80,00 | 63,19 | 140,00 | +76,81 |
+| Lamine Yamal | 2023 | 90,00 | 103,81 | 200,00 | +96,19 |
+| Yan Diomande | 2024 | 1,50 | 2,11 | 90,00 | +87,89 |
+| Vitinha | 2024 | 80,00 | 63,11 | 140,00 | +76,89 |
 
-Giá và phần dư tính theo triệu EUR. Yamal và Diomande được dự đoán tăng ít hơn mức tăng thực tế. Với Vitinha, mô hình dự đoán giảm dù giá thực tế tăng. Các dòng của Yamal, Diomande và Vitinha lần lượt ghi 2.957, 542 và 3.573 phút thi đấu trong mùa đầu. Dữ liệu theo mùa cho thấy độ lớn và hướng sai lệch. Để giải thích lý do từng giá thay đổi cần thêm mốc sự kiện.
+Giá và phần dư tính theo triệu EUR. Yamal và Diomande được dự đoán tăng ít hơn mức tăng thực tế. Với Vitinha, mô hình dự đoán giảm dù giá thực tế tăng. Các dòng của Yamal, Diomande và Vitinha lần lượt ghi 2.957, 542 và 3.573 phút thi đấu tính đến ngày chốt của mùa đầu. Dữ liệu theo mùa cho thấy độ lớn và hướng sai lệch. Để giải thích lý do từng giá thay đổi cần thêm mốc sự kiện.
 
 ## 10. Giải thích mô hình bằng hoán vị đặc trưng
 
@@ -166,17 +166,17 @@ Trên 5.000 cặp test lấy mẫu với seed 42, R² ban đầu của Ridge là
 
 | Đặc trưng | Mức giảm R² trung bình | Độ lệch chuẩn giữa các lần hoán vị |
 | :--- | ---: | ---: |
-| `market_value_in_eur` | 1,6836 | 0,0485 |
-| `appearances` | 0,1140 | 0,0105 |
+| `market_value_in_eur` | 1,6863 | 0,0490 |
+| `appearances` | 0,1188 | 0,0105 |
+| `minutes_played` | 0,0640 | 0,0037 |
 | `age_at_season_end` | 0,0617 | 0,0260 |
-| `minutes_played` | 0,0616 | 0,0037 |
-| `prev_market_value_in_eur_imputed` | 0,0532 | 0,0044 |
+| `prev_market_value_in_eur_imputed` | 0,0529 | 0,0043 |
 
 Giá mùa hiện tại là cột có ảnh hưởng lớn nhất đến dự đoán. Mức giảm R² có thể lớn hơn 1 vì R² sau hoán vị có thể âm. Các cột như số trận và số phút mang thông tin liên quan, nên kết quả chỉ mô tả độ nhạy của mô hình với cách hoán vị từng cột.
 
 ## 11. Phạm vi sử dụng
 
-Ridge có thể hỗ trợ sàng lọc dự đoán cuối mùa theo MAE. Nhóm 21 đến 24 tuổi cần đối chiếu thêm với giá mùa hiện tại vì baseline có sai số thấp hơn trong nhóm này. Kết quả áp dụng cho các cầu thủ xuất hiện ở hai mùa liên tiếp. Nhãn của test mùa 2024 lấy từ mùa 2025, được quan sát đến tháng 6/2026 và có thể thiếu cập nhật cuối mùa.
+Đội tuyển trạch có thể dùng dự báo của Ridge làm mốc sàng lọc cầu thủ vào cuối mùa. Nhóm 21 đến 24 tuổi cần đối chiếu thêm với giá mùa hiện tại vì baseline có sai số thấp hơn trong nhóm này. Kết quả áp dụng cho các cầu thủ xuất hiện ở hai mùa liên tiếp. Nhãn của test mùa 2024 lấy từ mùa 2025, được quan sát đến tháng 6/2026 và có thể thiếu cập nhật cuối mùa.
 
 ## 12. Sản phẩm bàn giao P3
 

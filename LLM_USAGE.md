@@ -11,3 +11,5 @@ Tham khảo cách tổ chức phần kiểm thử Q6 (P3), gồm biểu đồ ph
 ### 21/11/2026, Codex
 
 Tham khảo cách kiểm tra khóa và ngày trong dữ liệu, so sánh định giá theo tuổi và kiểm tra thời điểm có thể sử dụng các đặc trưng dự báo. Codex hỗ trợ sửa mã tiền xử lý, notebook Q1, Q5 và phần kiểm thử Q6, đồng thời cập nhật báo cáo P3. Kết quả được kiểm tra bằng cách chạy mã trên dữ liệu đồ án. Các chỉ số Q6 trong báo cáo được đối chiếu với file dự đoán.
+
+Trong lần kiểm tra lại, Codex hỗ trợ sửa cách tổng hợp số liệu thi đấu theo ngày chốt dự báo và cập nhật biểu đồ Q1. Các notebook được chạy lại để kiểm tra số liệu sau chỉnh sửa.
