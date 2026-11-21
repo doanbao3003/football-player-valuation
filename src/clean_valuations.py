@@ -1,24 +1,13 @@
-"""
-clean_valuations.py
--------------------
-Tiền xử lý player_valuations.csv.
+"""Tiền xử lý lịch sử định giá. Phụ trách: Phát."""
 
-Phụ trách: Phát
-
-Công việc:
-- Kiểm tra missing values, duplicate, datatype, player_id.
-- Chuẩn hóa: market_value, valuation_date.
-- Xác định cách quy đổi valuation về season.
-- Output: data/processed/valuations_clean.csv
-"""
+from pathlib import Path
 
 import pandas as pd
 
 
-def load_valuations(path: str) -> pd.DataFrame:
+def load_valuations(path: str | Path) -> pd.DataFrame:
     """Đọc player_valuations.csv."""
-    df = pd.read_csv(path)
-    return df
+    return pd.read_csv(path)
 
 
 def assign_season(df: pd.DataFrame) -> pd.DataFrame:
@@ -29,9 +18,9 @@ def assign_season(df: pd.DataFrame) -> pd.DataFrame:
     Ví dụ: season 2022 = từ 01/07/2022 đến 30/06/2023.
     """
     df = df.copy()
-    val_date = pd.to_datetime(df["valuation_date"], errors="coerce")
+    val_date = pd.to_datetime(df["valuation_date"], format="mixed", errors="coerce")
     is_second_half = val_date.dt.month >= 7
-    df["season"] = val_date.dt.year.where(is_second_half, val_date.dt.year - 1)
+    df["season"] = val_date.dt.year.where(is_second_half, val_date.dt.year - 1).astype("Int64")
     return df
 
 
@@ -45,26 +34,18 @@ def clean_valuations(df: pd.DataFrame) -> pd.DataFrame:
     """
     df = df.copy()
 
-    # Chuẩn hóa valuation_date đồng thời giữ lại cột date để tương thích pipeline build_player_season
-    if "date" in df.columns:
-        df["valuation_date"] = pd.to_datetime(df["date"], errors="coerce")
-        df["date"] = df["valuation_date"]
-    elif "valuation_date" in df.columns:
-        df["valuation_date"] = pd.to_datetime(df["valuation_date"], errors="coerce")
-        df["date"] = df["valuation_date"]
+    date_col = "date" if "date" in df else "valuation_date"
+    df["valuation_date"] = pd.to_datetime(df[date_col], format="mixed", errors="coerce").dt.normalize()
+    df["date"] = df["valuation_date"]
 
-    # Xử lí player_id và valuation_date
-    df["player_id"] = pd.to_numeric(df["player_id"], errors="coerce")
-    df = df.dropna(subset=["player_id"])
-    df["player_id"] = df["player_id"].astype(int)
-
-    df = df.dropna(subset=["valuation_date"])
+    keys = pd.to_numeric(df["player_id"], errors="coerce")
+    values = pd.to_numeric(df["market_value_in_eur"], errors="coerce")
+    valid_key = keys.gt(0) & keys.lt(2**63) & keys.eq(keys.round())
+    valid_row = valid_key & df["valuation_date"].notna() & values.gt(0) & values.lt(float("inf"))
+    df = df.loc[valid_row].copy()
+    df["player_id"] = keys.loc[valid_row].astype("int64")
+    df["market_value_in_eur"] = values.loc[valid_row]
     df = df.drop_duplicates(subset=["player_id", "valuation_date"])
-
-    # Xử lí giá trị chuyển nhượng
-    df["market_value_in_eur"] = pd.to_numeric(df["market_value_in_eur"], errors="coerce")
-    df = df.dropna(subset=["market_value_in_eur"])
-    df = df[df["market_value_in_eur"] > 0]
 
     # Giữ lại các cột hữu ích (bao gồm cả date và valuation_date)
     keep_cols = [
@@ -81,8 +62,9 @@ def clean_valuations(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def main():
-    raw_path = "data/raw/player_valuations.csv"
-    out_path = "data/processed/valuations_clean.csv"
+    data_dir = Path(__file__).resolve().parents[1] / "data"
+    raw_path = data_dir / "raw" / "player_valuations.csv"
+    out_path = data_dir / "processed" / "valuations_clean.csv"
 
     df = load_valuations(raw_path)
     print(f"[valuations] Rows loaded: {len(df)}")
@@ -90,6 +72,7 @@ def main():
     df_clean = clean_valuations(df)
     df_clean = assign_season(df_clean)
     print(f"[valuations] Rows after cleaning: {len(df_clean)}")
+    out_path.parent.mkdir(parents=True, exist_ok=True)
 
     df_clean.to_csv(out_path, index=False)
     print(f"[valuations] Saved to {out_path}")
