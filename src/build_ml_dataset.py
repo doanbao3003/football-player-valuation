@@ -117,8 +117,12 @@ def build_ml_dataset(
     ml_df['has_match_data'] = (ml_df['minutes_played'] > 0).astype(int)
     ml_df['goal_contributions_per_90'] = ml_df['goals_per_90'] + ml_df['assists_per_90']
     ml_df['full_90s_played'] = ml_df['minutes_played'] / 90.0
-    ml_df['height_in_cm'] = ml_df['height_in_cm'].fillna(ml_df['height_in_cm'].median())
-    ml_df['age'] = ml_df['age'].fillna(ml_df['age'].median())
+    ml_df['height_in_cm'] = ml_df['height_in_cm'].where(ml_df['height_in_cm'].between(140, 220))
+    ml_df['age'] = ml_df['age'].where(ml_df['age'].between(14, 60))
+
+    train_mask = ml_df['season'] <= 2021
+    ml_df['height_in_cm'] = ml_df['height_in_cm'].fillna(ml_df.loc[train_mask, 'height_in_cm'].median())
+    ml_df['age'] = ml_df['age'].fillna(ml_df.loc[train_mask, 'age'].median())
     ml_df['peak_age_distance'] = (ml_df['age'] - 27.0).abs()
 
     # Chuẩn hóa biến phân loại và điền khuyết tật
@@ -200,7 +204,7 @@ def build_ml_dataset(
 
     print(f"\nĐÃ LƯU THÀNH CÔNG: {output_path}")
     print(f"  -> Tổng số dòng: {len(output_df):,} dòng")
-    print(f"  -> Tổng số cột:  {len(output_df.columns)} cột (1 Target + 4 Meta + 24 Features)")
+    print(f"  -> Tổng số cột:  {len(output_df.columns)} cột (1 Target + 4 Meta + 28 Features)")
     print(f"\nPhân bổ Time-based Split:")
     for split_name, cnt in output_df['split'].value_counts().items():
         print(f"  * {split_name.upper():5s}: {cnt:7,} dòng ({cnt/len(output_df):.1%})")

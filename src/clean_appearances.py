@@ -185,7 +185,8 @@ def join_season_from_games(
     """
     check_required_columns(games, REQUIRED_COLS_GAMES, "games")
 
-    games_slim = games[["game_id", "season"]].drop_duplicates(subset=["game_id"])
+    game_cols = ["game_id", "season"] + (["date"] if "date" in games.columns else [])
+    games_slim = games[game_cols].drop_duplicates(subset=["game_id"]).rename(columns={"date": "game_date"})
 
     before = len(appearances)
     merged = appearances.merge(games_slim, on="game_id", how="left")
@@ -224,9 +225,18 @@ def aggregate_performance(df: pd.DataFrame, min_minutes: int = MIN_MINUTES_FOR_P
     if "season" not in df.columns:
         raise ValueError("Thiếu cột 'season'; chạy join_season_from_games() trước.")
 
-    # Loại dòng không có season (unmatched game_id)
+    # Loại dòng không có season (unmatched game_id) và cắt mốc 30/06 cuối mùa (anti-leakage)
     df_valid = df.dropna(subset=["season"]).copy()
     df_valid["season"] = df_valid["season"].astype(int)
+    date_col = "game_date" if "game_date" in df_valid.columns else ("date" if "date" in df_valid.columns else None)
+    if date_col is not None:
+        df_valid[date_col] = pd.to_datetime(df_valid[date_col], errors="coerce")
+        season_cutoff = pd.to_datetime((df_valid["season"] + 1).astype(str) + "-06-30")
+        post_mask = df_valid[date_col] > season_cutoff
+        n_post = int(post_mask.sum())
+        if n_post > 0:
+            print(f"[agg] Loại {n_post:,} trận diễn ra sau mốc 30/06 cuối mùa (anti-leakage)")
+            df_valid = df_valid.loc[~post_mask].copy()
 
     agg = df_valid.groupby(["player_id", "season"], as_index=False).agg(
         appearances=("game_id", "count"),

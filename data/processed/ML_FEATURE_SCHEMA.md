@@ -2,7 +2,8 @@
 ## Đồ án CSC17104: Lập trình Khoa học Dữ liệu (FIT - HCMUS)
 ### Sản phẩm bàn giao Quá trình P1: BẢO $\to$ THOẠI & PHÁT
 **Tập dữ liệu:** `data/processed/ml_dataset.csv`  
-**Kích thước:** **254.950 dòng $\times$ 33 cột** (Khóa định danh: `player_id`, `season`).  
+**Kích thước:** **254.950 dòng $\times$ 33 cột** (4 Meta + 1 Target + **28 Features**: 23 Numerical/Binary + 5 Categorical; Khóa định danh: `player_id`, `season`).  
+**Chuẩn cắt mốc:** Toàn bộ thông số thi đấu đã loại trận diễn ra sau ngày `30/06` cuối mùa (`date <= (season+1)-06-30`); tuổi và chiều cao lọc trong khoảng hợp lệ (`[14, 60]` và `[140, 220]`).  
 **Tỷ lệ phân chia Time-based Split:**
 * **Train set ($t \le 2021$):** 201.021 dòng (78.8%)
 * **Validation set ($t = 2022$):** 19.506 dòng (7.7%)

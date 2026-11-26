@@ -214,10 +214,11 @@ def join_players(base: pd.DataFrame, players: pd.DataFrame) -> pd.DataFrame:
     n_unmatched = count_unmatched(base, p, "player_id")
     merged = base.merge(p[cols_keep], on="player_id", how="left")
 
-    # Tính age tại thời điểm 30/06 kết thúc mùa giải
+    # Tính age tại thời điểm 30/06 kết thúc mùa giải (chỉ giữ giá trị hợp lệ [14, 60])
     merged["date_of_birth"] = pd.to_datetime(merged["date_of_birth"], errors="coerce")
     season_end = pd.to_datetime(merged["season"].astype(str) + "-06-30", errors="coerce")
-    merged["age"] = ((season_end - merged["date_of_birth"]).dt.days / 365.25).round(1)
+    age_calc = ((season_end - merged["date_of_birth"]).dt.days / 365.25).round(1)
+    merged["age"] = age_calc.where(age_calc.between(14, 60))
 
     log_join("base <- players (player_id)", before, len(merged), n_unmatched, duplicates=len(merged) - before)
     return merged
@@ -288,8 +289,12 @@ def join_transfers(base: pd.DataFrame, transfers: pd.DataFrame) -> pd.DataFrame:
           .reset_index(drop=True)
     )
 
+    if "market_value_in_eur" in tr_agg.columns:
+        tr_agg = tr_agg.rename(columns={"market_value_in_eur": "transfer_market_value_in_eur"})
+
     tr_cols = [
         "player_id", "season", "transfer_date", "transfer_fee",
+        "transfer_market_value_in_eur",
         "transfer_type", "is_free", "from_club_id", "to_club_id",
         "from_club_name", "to_club_name"
     ]

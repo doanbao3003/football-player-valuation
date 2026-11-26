@@ -1,33 +1,15 @@
-# LLM_USAGE.md — Nhật ký sử dụng AI/LLM
+# Nhật ký sử dụng AI trong đồ án
 
-## Mục đích
+Nhật ký ghi nội dung tham khảo, phần công cụ hỗ trợ và cách kiểm tra kết quả.
 
-File này ghi lại các trường hợp sử dụng công cụ AI (LLM) trong quá trình thực hiện đồ án, theo yêu cầu minh bạch của môn học.
+## Nguyễn Quang Phát
 
----
+### 18/11/2026, Gemini qua Google Antigravity
 
-## Hướng dẫn ghi nhật ký
+Tham khảo cách tổ chức phần kiểm thử Q6 (P3), gồm biểu đồ phần dư, so sánh sai số theo nhóm và hoán vị đặc trưng. Gemini hỗ trợ viết một số đoạn mã cho notebook `03_q6_phat.ipynb` và gợi ý cách xử lý lỗi nạp thư viện trên Windows. Các chỉ số trong báo cáo được đối chiếu với kết quả chạy trên tập kiểm thử.
 
-Mỗi lần sử dụng AI, ghi theo mẫu:
+### 21/11/2026, Codex
 
-```
-### [Ngày] — [Thành viên] — [Công cụ]
-**Mục đích:** ...
-**Prompt đã dùng:** ...
-**Kết quả nhận được:** ...
-**Đã chỉnh sửa gì:** ...
-```
+Tham khảo cách kiểm tra khóa và ngày trong dữ liệu, so sánh định giá theo tuổi và kiểm tra thời điểm có thể sử dụng các đặc trưng dự báo. Codex hỗ trợ sửa mã tiền xử lý, notebook Q1, Q5 và phần kiểm thử Q6, đồng thời cập nhật báo cáo P3. Kết quả được kiểm tra bằng cách chạy mã trên dữ liệu đồ án. Các chỉ số Q6 trong báo cáo được đối chiếu với file dự đoán.
 
----
-
-## Nhật ký
-
-*(Chưa có mục nào — cập nhật khi sử dụng)*
-
----
-
-## Lưu ý
-
-- Không dùng AI để tự động generate toàn bộ phân tích mà không hiểu.
-- Mọi kết quả từ AI phải được kiểm tra và xác nhận bởi thành viên phụ trách.
-- Ghi rõ phần nào do AI hỗ trợ, phần nào do nhóm tự làm.
+Trong lần kiểm tra lại, Codex hỗ trợ sửa cách tổng hợp số liệu thi đấu theo ngày chốt dự báo và cập nhật biểu đồ Q1. Các notebook được chạy lại để kiểm tra số liệu sau chỉnh sửa.

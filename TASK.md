@@ -25,7 +25,7 @@ Hiệu suất thi đấu có liên quan như thế nào đến giá trị thị 
 Thi đấu ở các giải đấu khác nhau có liên quan đến giá trị thị trường cao hơn hay không, sau khi xem xét tuổi và vị trí?
 
 ### Q4 — Market Value và Transfer Fee
-Giá trị thị trường của Transfermarkt phản ánh phí chuyển nhượng thực tế đến mức nào?
+Giá trị ước tính của các chuyên gia định giá quốc tế có phản ánh sát số tiền mua bán cầu thủ thực tế hay không: Liệu các câu lạc bộ ở các giải đấu lớn hàng đầu châu Âu (đặc biệt là Ngoại Hạng Anh) có xu hướng phải mua đắt hơn so với giá định giá, và các vị trí thi đấu khác nhau (như Tiền đạo so với Hậu vệ, Thủ môn) có mức độ chênh lệch giá mua khác nhau như thế nào?
 
 ### Q5 — Career Valuation
 Giá trị thị trường của cầu thủ thay đổi như thế nào trong sự nghiệp, và những giai đoạn nào thường đi kèm với mức tăng/giảm lớn?
