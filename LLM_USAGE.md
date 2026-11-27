@@ -28,6 +28,19 @@ Tham khảo cách kiểm tra khóa và ngày trong dữ liệu, so sánh định
 
 ---
 
+## Huỳnh Chí Thoại
+
+### Giai đoạn 1 (31/10/2026) - Gemini qua Google Antigravity
+Hỏi về cách xử lý phí chuyển nhượng bị thiếu hoặc bằng 0, lọc dữ liệu vượt mốc thời gian và nguyên tắc kiểm tra trùng khóa chính khi ghép nhiều bảng dữ liệu.
+
+### Giai đoạn 2 (05/11/2026 - 06/11/2026) - Gemini qua Google Antigravity
+Hỏi về lý thuyết chọn kiểm định phi tham số (Spearman, Wilcoxon) cho dữ liệu lệch phải, cách dùng thang logarit khi vẽ biểu đồ phân tán và cách kiểm soát biến nhiễu theo giải đấu, vị trí.
+
+### Giai đoạn 3 (11/11/2026) - Gemini qua Google Antigravity
+Hỏi về nguyên tắc chống rò rỉ dữ liệu theo mốc thời gian, lý thuyết biến đổi log-log cho biến tài chính và sự khác biệt giữa hồi quy tuyến tính Ridge với mô hình cây HistGradientBoosting.
+
+---
+
 ## Rà soát chung
 
 ### 26/11/2026 — Codex
