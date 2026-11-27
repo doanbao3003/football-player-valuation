@@ -9,12 +9,12 @@ Nhật ký ghi lại quá trình sử dụng công cụ AI hỗ trợ học tậ
 ### Giai đoạn 1 & 2 (31/10/2026 – 08/11/2026)
 * **Công cụ:** Gemini / Antigravity
 * **Đã hỏi gì:** Giải thích nguyên nhân và cách xử lý lỗi encoding UTF-8 trên terminal Windows, cảnh báo `FutureWarning` của `seaborn` (`palette` khi không truyền `hue`) và `Pandas4Warning` (`inplace`), cũng như cú pháp các hàm kiểm định phi tham số trong `scipy.stats` (`kruskal`, `mannwhitneyu`, `spearmanr`) và biểu thức chính quy `re` để chuẩn hóa chuỗi tiền tệ (`+£500k`, `£-2.00m`).
-* **Cách áp dụng & tự chỉnh sửa:** Tự viết hàm xử lý cho `clean_clubs.py`, `clean_appearances.py` và các cell phân tích Q2, Q3 trong `02_analysis.ipynb`; tự chọn ngưỡng lọc (`900` phút, `6–10` bàn thắng), kiểm chứng lại số liệu sau khi chạy toàn bộ notebook từ đầu đến cuối.
+* **Cách áp dụng & tự chỉnh sửa:** Tự viết hàm xử lý cho `clean_clubs.py`, `clean_appearances.py` và các cell phân tích Q3, Q4 trong `02_analysis.ipynb`; tự chọn ngưỡng lọc (`900` phút, `6–10` bàn thắng), kiểm chứng lại số liệu sau khi chạy toàn bộ notebook từ đầu đến cuối.
 
 ### Giai đoạn 3 (10/11/2026 – 26/11/2026)
 * **Công cụ:** Gemini / Antigravity
 * **Đã hỏi gì:** Giải thích khái niệm chống rò rỉ dữ liệu theo mốc thời gian (`time-based split` và quy tắc chỉ `fit` tiền xử lý trên tập Train), nguyên lý biến đổi `log1p`/`expm1` cho dữ liệu giá trị lệch phải, và cách dùng các lớp `ColumnTransformer`, `TransformedTargetRegressor`, `TimeSeriesSplit` trong `scikit-learn`.
-* **Cách áp dụng & tự chỉnh sửa:** Tự thiết kế hàm ghép cặp mùa `(t, t+1)` trong `build_ml_dataset.py`, bổ sung logic lọc mốc `30/06` trong `clean_appearances.py`, lọc ngưỡng tuổi/chiều cao trong `build_player_season.py`, và kiểm chứng lại toàn bộ kết quả chạy trên `03_ml_question.ipynb`.
+* **Cách áp dụng & tự chỉnh sửa:** Tự thiết kế hàm ghép cặp mùa `(t, t+1)` trong `build_ml_dataset.py`, bổ sung logic lọc mốc `30/06` trong `clean_appearances.py`, lọc ngưỡng tuổi/chiều cao trong `build_player_season.py`, và sửa Q5 (phần đối chiếu chuyển nhượng) sang dùng `transfer_market_value_in_eur` tại thời điểm chuyển nhượng; kiểm chứng lại toàn bộ kết quả chạy trên `03_ml_question.ipynb`.
 
 ---
 
