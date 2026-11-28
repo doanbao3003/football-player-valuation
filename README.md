@@ -84,9 +84,9 @@ football-player-valuation/
 ├── LLM_USAGE.md
 ├── slides.pdf
 ├── data/
-│   ├── raw/
-│   └── processed/    
-├── src/                              
+│   ├── raw/                          # 7 file CSV gốc từ Kaggle (không commit)
+│   └── processed/                    # Dữ liệu đã xử lý (không commit CSV) & ML_FEATURE_SCHEMA.md
+├── src/                              # Các module Python tiền xử lý & tạo dữ liệu ML
 │   ├── clean_players.py
 │   ├── clean_valuations.py
 │   ├── clean_appearances.py
@@ -96,11 +96,11 @@ football-player-valuation/
 │   ├── build_player_season.py
 │   └── build_ml_dataset.py
 ├── notebooks/
-│   ├── 01_collection_exploration.ipynb
-│   ├── 02_analysis.ipynb
-│   └── 03_ml_question.ipynb
+│   ├── 01_collection_exploration.ipynb   # Thu thập, khám phá & kiểm tra chất lượng dữ liệu gốc
+│   ├── 02_analysis.ipynb                 # Phân tích & trả lời 5 câu hỏi nghiên cứu (Q1–Q5)
+│   └── 03_ml_question.ipynb              # Mô hình Machine Learning dự đoán giá trị cầu thủ (Q6)
 └── results/
-    └── figures/
+    └── figures/                      # Biểu đồ xuất từ phân tích & đánh giá mô hình Q6
 ```
 
 ---
