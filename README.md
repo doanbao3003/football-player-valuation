@@ -49,10 +49,10 @@ Phân tích các yếu tố định giá cầu thủ bóng đá (thể hình, đ
 * **Tiêu chí & Phương pháp:** Cohort cân bằng 7 mùa quanh đỉnh với Bootstrap 95% CI, ghép chuỗi mùa giải liên tiếp với tuổi ở mùa trước `prev_age_at_valuation` (`D2, D3, D5`).
 
 ### Q3 — Nghịch lý "Bùng nổ" vs "Bền bỉ" & Cân cân Finisher vs Playmaker
-> *"Thị trường chuyển nhượng chuộng cầu thủ có hiệu suất bùng nổ trên mỗi 90 phút (per-90) nhưng ít thi đấu, hay chuộng cầu thủ cày ải bền bỉ cả mùa giải dù hiệu suất vừa phải? Và giữa một Chân sút tự ghi bàn (Finisher) với một Nhạc trưởng dọn cỗ (Playmaker), phong cách đóng góp nào mang lại giá trị định giá cao hơn?"*
+> *"Thị trường chuyển nhượng chuộng cầu thủ có hiệu suất bùng nổ trên mỗi 90 phút nhưng ít thi đấu, hay chuộng cầu thủ cày ải bền bỉ cả mùa giải dù hiệu suất vừa phải? Và giữa một Chân sút tự ghi bàn với một Nhạc trưởng dọn cỗ, phong cách đóng góp nào mang lại giá trị định giá cao hơn?"*
 * **Tiêu chí & Phương pháp:** Ma trận 4 góc phân vị theo phút thi đấu và `goals_per_90`, loại dòng thiếu `G/90` (`< 90` phút), kiểm tra bẫy cỡ mẫu nhỏ (`< 450`p vs $\ge 1,800$p) và độ nhạy theo 2 bộ ngưỡng thay thế, tương quan Spearman (`D3, D5, D6`).
 
-### Q4 — Hiệu ứng "Bệ phóng" Câu lạc bộ (Club Platform Effect)
+### Q4 — Hiệu ứng "Bệ phóng" Câu lạc bộ
 > *"Liệu quy mô và đẳng cấp của Câu lạc bộ (được đại diện bởi số lượng tuyển thủ quốc gia trong đội hình và sức chứa sân vận động) có gắn liền với mức định giá cao hơn của cầu thủ vượt trên năng lực ghi bàn cá nhân hay không? Trong nhóm tiền đạo cùng ghi 6–10 bàn và thi đấu $\ge 900$ phút, cầu thủ ở CLB siêu cường được định giá cao hơn bao nhiêu lần so với CLB nhỏ?"*
 * **Tiêu chí & Phương pháp:** Ghép dữ liệu CLB tại lần định giá (`D1`), phân tầng theo số tuyển thủ QG (`D3`), ghép cặp đồng năng lực (`D4`), kiểm định Kruskal-Wallis & Mann-Whitney U (`D5`).
 
@@ -66,7 +66,7 @@ Phân tích các yếu tố định giá cầu thủ bóng đá (thể hình, đ
 
 ---
 
-## 4. Các phát hiện then chốt (Key Findings)
+## 4. Các phát hiện then chốt
 
 1. **Đỉnh tuổi & thể hình (Q1):** Định giá trung vị đạt đỉnh sớm nhất ở **tuổi 27** với Tiền đạo và Tiền vệ (`0.80M EUR`) và **tuổi 28** với Hậu vệ (`0.75M`) và Thủ môn (`0.50M`). Trong nhóm tuổi 25–28 đủ 900 phút, Tiền đạo chân trái (`2.20M`) nhỉnh hơn chân phải (`2.00M`), còn Thủ môn cao $\ge 186\text{cm}$ (`1.50M`) cao hơn nhóm `178–185cm` (`1.20M`).
 2. **Quỹ đạo sự nghiệp (Q2):** Trên cohort cân bằng `2,627` cầu thủ quanh đỉnh (`[-3, +3]`), tỷ trọng giữ giá sau 3 năm (`40.0%`) cao hơn 3 năm trước đỉnh (`27.8%`); từ tuổi 29 trở lên, ~70% cặp mùa giảm giá (`-20%` đến `-33.3%`).
@@ -76,7 +76,7 @@ Phân tích các yếu tố định giá cầu thủ bóng đá (thể hình, đ
 
 ---
 
-## 5. Tổng kết, Hạn chế, Hướng phát triển & Phản tư Cá nhân
+## 5. Tổng kết, Hạn chế, Hướng phát triển & Khó khăn gặp phải
 
 ### 5.1. Tổng kết Đồ án
 Đồ án đã hoàn thành trọn vẹn quy trình Khoa học Dữ liệu trên bộ dữ liệu thực tế từ Transfermarkt (`313,494` bản ghi cầu thủ–mùa giải sau tích hợp từ 7 bảng dữ liệu gốc). Nhóm đã làm rõ 5 khía cạnh định lượng cốt lõi chi phối giá trị thị trường cầu thủ (độ tuổi đỉnh và thể hình, quỹ đạo sự nghiệp quanh năm đạt đỉnh, nghịch lý bền bỉ vs bùng nổ per-90, hiệu ứng bệ phóng câu lạc bộ, và độ lệch giữa định giá chuyên gia với phí chuyển nhượng thực tế), đồng thời xây dựng thành công mô hình học máy **Ridge Regression (Log-Log)** dự báo giá trị mùa kế tiếp vượt ngưỡng cơ sở trên cả 4 thước đo đánh giá.
@@ -92,7 +92,7 @@ Phân tích các yếu tố định giá cầu thủ bóng đá (thể hình, đ
   * Tích hợp thêm dữ liệu sự kiện trận đấu nâng cao, lịch sử chấn thương và thông tin hợp đồng cầu thủ để cải thiện khả năng nhận diện các tài năng sắp bứt phá.
   * Thử nghiệm thêm các mô hình phi tuyến có hiệu chỉnh phương sai nghịch đảo log hoặc kết hợp thêm đặc trưng chuỗi thời gian nhiều mùa trước ($t-2, t-3$) khi có đủ dữ liệu cập nhật của các mùa giải mới.
 
-### 5.3. Phản tư Cá nhân (Individual Reflection)
+### 5.3. Khó khăn gặp phải
 * **Đoàn Ngọc Bảo (`24120168`):** Khó khăn lớn nhất trong quá trình thực hiện là xử lý dữ liệu đa bảng và phát hiện các lỗi rò rỉ thời gian tiềm ẩn (như các trận đấu bù sau mốc `30/06` ở mùa COVID-19 hay sự chênh lệch giữa định giá cuối mùa với thời điểm chuyển nhượng). Qua vai trò xây dựng pipeline dữ liệu, phân tích Q3–Q4 và tích hợp toàn bộ notebook, bản thân rèn được tư duy kiểm soát chặt chẽ dữ liệu đầu vào, cách cô lập biến gây nhiễu bằng nhóm đối chứng đồng năng lực và viết kiểm thử đối chiếu tự động để đảm bảo mọi con số báo cáo đều tái lập được chính xác.
 * **Nguyễn Quang Phát (`24120117`):** Thách thức chính nằm ở việc chuẩn hóa chính xác độ tuổi theo từng mốc thời gian lịch sử (ngày định giá và ngày chốt mùa `30/06`) thay vì dùng tuổi tĩnh, cũng như phát hiện và khắc phục sai lệch chọn mẫu khi theo dõi quỹ đạo sự nghiệp trên bảng dữ liệu không cân bằng. Quá trình làm đồ án giúp hiểu sâu tầm quan trọng của việc giữ cố định nhóm quan sát (balanced cohort), lượng hóa độ bất định bằng Bootstrap CI và thực hành kiểm toán chéo toàn diện trước khi kết luận mô hình học máy.
 * **Huỳnh Chí Thoại (`24120457`):** Khó khăn gặp phải là làm sạch bảng chuyển nhượng có nhiều trường hợp khuyết hoặc không công bố phí, đồng bộ khóa ngoại khi tích hợp 5 bảng nền thành `player_season.csv`, và xử lý phân phối lệch phải cực nặng của biến mục tiêu giá trị cầu thủ. Từ đó học được cách thiết kế luồng tích hợp dữ liệu chuẩn hóa khóa chính `(player_id, season)`, đóng gói tiền xử lý bằng `ColumnTransformer` trong `scikit-learn` để tránh rò rỉ dữ liệu, và áp dụng biến đổi Log-Log giúp mô hình tuyến tính ổn định hơn trên dữ liệu tài chính bóng đá.
