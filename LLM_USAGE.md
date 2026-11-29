@@ -21,7 +21,7 @@ Nhật ký ghi lại quá trình sử dụng công cụ AI hỗ trợ học tậ
 ## Nguyễn Quang Phát
 
 ### 18/11/2026 — Gemini qua Google Antigravity
-Tham khảo cách tổ chức phần kiểm thử Q6, gồm biểu đồ phần dư, so sánh sai số theo nhóm và hoán vị đặc trưng. Gemini hỗ trợ viết một số đoạn mã cho notebook `03_q6_phat.ipynb` và gợi ý cách xử lý lỗi nạp thư viện trên Windows. Các chỉ số trong báo cáo được đối chiếu với kết quả chạy trên tập kiểm thử.
+Tham khảo cách tổ chức phần kiểm thử Q6, gồm biểu đồ phần dư, so sánh sai số theo nhóm và hoán vị đặc trưng. Gemini hỗ trợ viết một số đoạn mã cho notebook `03_q6_phat.ipynb` *(nay đã được tích hợp vào `notebooks/03_ml_question.ipynb`)* và gợi ý cách xử lý lỗi nạp thư viện trên Windows. Các chỉ số trong báo cáo được đối chiếu với kết quả chạy trên tập kiểm thử.
 
 ### 21/11/2026 — Codex
 Tham khảo cách kiểm tra khóa và ngày trong dữ liệu, so sánh định giá theo tuổi và kiểm tra thời điểm có thể sử dụng các đặc trưng dự báo. Codex hỗ trợ sửa mã tiền xử lý, notebook Q1, Q5 và phần kiểm thử Q6, đồng thời cập nhật báo cáo Phase 3. Kết quả được kiểm tra bằng cách chạy mã trên dữ liệu đồ án; sửa cách tổng hợp số liệu thi đấu theo ngày chốt dự báo và cập nhật biểu đồ Q1.
