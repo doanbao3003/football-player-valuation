@@ -2,6 +2,8 @@
 
 ## Đồ án CSC17104 — Lập trình cho Khoa học Dữ liệu (FIT - HCMUS)
 
+**GitHub Repository:** [https://github.com/doanbao3003/football-player-valuation](https://github.com/doanbao3003/football-player-valuation)
+
 Phân tích các yếu tố định giá cầu thủ bóng đá (thể hình, độ tuổi, hiệu suất thi đấu, bệ phóng câu lạc bộ, chuyển nhượng thực tế, quỹ đạo sự nghiệp) và xây dựng mô hình Machine Learning dự đoán giá trị thị trường của cầu thủ ở mùa giải kế tiếp.
 
 ---
