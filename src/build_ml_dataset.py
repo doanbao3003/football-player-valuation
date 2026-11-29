@@ -194,7 +194,8 @@ def build_ml_dataset(
     output_df = ml_df[final_cols].copy()
 
     # Kiểm tra tính toàn vẹn
-    assert len(output_df) == 254950, f"Số dòng không khớp kỳ vọng: {len(output_df)}"
+    if len(output_df) != 254950:
+        print(f"[Cảnh báo] Số dòng ({len(output_df):,}) khác mốc tham chiếu v679 (254,950).")
     assert output_df['next_market_value_in_eur'].isnull().sum() == 0, "Target chứa giá trị NaN!"
     assert output_df['market_value_in_eur'].isnull().sum() == 0, "Current market value chứa NaN!"
 

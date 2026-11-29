@@ -4,17 +4,13 @@ channels:
   - defaults
 dependencies:
   - python=3.11
-  - pandas
-  - numpy
-  - matplotlib
-  - seaborn
-  - scikit-learn
+  - pandas>=2.0
+  - numpy>=1.24
+  - matplotlib>=3.7
+  - seaborn>=0.13
+  - scikit-learn>=1.4
+  - scipy>=1.11
+  - statsmodels>=0.14
   - jupyterlab
   - notebook
   - ipykernel
-  - scipy
-  - statsmodels
-  - pip
-  - pip:
-      - missingno
-      - plotly
