@@ -75,7 +75,30 @@ Phân tích các yếu tố định giá cầu thủ bóng đá (thể hình, đ
 
 ---
 
-## 5. Cấu trúc thư mục
+## 5. Tổng kết, Hạn chế, Hướng phát triển & Phản tư Cá nhân
+
+### 5.1. Tổng kết Đồ án
+Đồ án đã hoàn thành trọn vẹn quy trình Khoa học Dữ liệu trên bộ dữ liệu thực tế từ Transfermarkt (`313,494` bản ghi cầu thủ–mùa giải sau tích hợp từ 7 bảng dữ liệu gốc). Nhóm đã làm rõ 5 khía cạnh định lượng cốt lõi chi phối giá trị thị trường cầu thủ (độ tuổi đỉnh và thể hình, quỹ đạo sự nghiệp quanh năm đạt đỉnh, nghịch lý bền bỉ vs bùng nổ per-90, hiệu ứng bệ phóng câu lạc bộ, và độ lệch giữa định giá chuyên gia với phí chuyển nhượng thực tế), đồng thời xây dựng thành công mô hình học máy **Ridge Regression (Log-Log)** dự báo giá trị mùa kế tiếp vượt ngưỡng cơ sở trên cả 4 thước đo đánh giá.
+
+### 5.2. Hạn chế & Hướng phát triển
+* **Hạn chế về dữ liệu:**
+  * Bộ dữ liệu chưa có các chỉ số chuyên sâu về đóng góp chiến thuật (Expected Goals `xG`, số đường chuyền tịnh tiến, áp lực phòng ngự), cũng như thiếu lịch sử chấn thương chi tiết và thời hạn hợp đồng còn lại tại thời điểm giao dịch/định giá.
+  * Một số thuộc tính câu lạc bộ trong `clubs.csv` (số tuyển thủ quốc gia, sức chứa sân, tỷ lệ ngoại binh) là ảnh chụp tĩnh ở phiên bản dữ liệu mới nhất nên chỉ mang tính đại diện quy mô khi đối chiếu ngược về các mùa giải cũ.
+* **Hạn chế về phạm vi & mô hình:**
+  * Bài toán dự báo Q6 chỉ áp dụng cho nhóm cầu thủ có định giá ở hai mùa giải liên tiếp; dữ liệu mùa 2025 làm nhãn cho tập kiểm thử 2024 mới được ghi nhận đến tháng 06/2026 nên có thể chưa phản ánh hết các đợt cập nhật cuối mùa.
+  * Mô hình tuyến tính trên thang Log-Log còn sai số lớn ở các trường hợp cầu thủ trẻ tăng giá đột biến ngoài quỹ đạo thông thường (như Lamine Yamal, Yan Diomande).
+* **Hướng phát triển:**
+  * Tích hợp thêm dữ liệu sự kiện trận đấu nâng cao, lịch sử chấn thương và thông tin hợp đồng cầu thủ để cải thiện khả năng nhận diện các tài năng sắp bứt phá.
+  * Thử nghiệm thêm các mô hình phi tuyến có hiệu chỉnh phương sai nghịch đảo log hoặc kết hợp thêm đặc trưng chuỗi thời gian nhiều mùa trước ($t-2, t-3$) khi có đủ dữ liệu cập nhật của các mùa giải mới.
+
+### 5.3. Phản tư Cá nhân (Individual Reflection)
+* **Đoàn Ngọc Bảo (`24120168`):** Khó khăn lớn nhất trong quá trình thực hiện là xử lý dữ liệu đa bảng và phát hiện các lỗi rò rỉ thời gian tiềm ẩn (như các trận đấu bù sau mốc `30/06` ở mùa COVID-19 hay sự chênh lệch giữa định giá cuối mùa với thời điểm chuyển nhượng). Qua vai trò xây dựng pipeline dữ liệu, phân tích Q3–Q4 và tích hợp toàn bộ notebook, bản thân rèn được tư duy kiểm soát chặt chẽ dữ liệu đầu vào, cách cô lập biến gây nhiễu bằng nhóm đối chứng đồng năng lực và viết kiểm thử đối chiếu tự động để đảm bảo mọi con số báo cáo đều tái lập được chính xác.
+* **Nguyễn Quang Phát (`24120117`):** Thách thức chính nằm ở việc chuẩn hóa chính xác độ tuổi theo từng mốc thời gian lịch sử (ngày định giá và ngày chốt mùa `30/06`) thay vì dùng tuổi tĩnh, cũng như phát hiện và khắc phục sai lệch chọn mẫu khi theo dõi quỹ đạo sự nghiệp trên bảng dữ liệu không cân bằng. Quá trình làm đồ án giúp hiểu sâu tầm quan trọng của việc giữ cố định nhóm quan sát (balanced cohort), lượng hóa độ bất định bằng Bootstrap CI và thực hành kiểm toán chéo toàn diện trước khi kết luận mô hình học máy.
+* **Huỳnh Chí Thoại (`24120457`):** Khó khăn gặp phải là làm sạch bảng chuyển nhượng có nhiều trường hợp khuyết hoặc không công bố phí, đồng bộ khóa ngoại khi tích hợp 5 bảng nền thành `player_season.csv`, và xử lý phân phối lệch phải cực nặng của biến mục tiêu giá trị cầu thủ. Từ đó học được cách thiết kế luồng tích hợp dữ liệu chuẩn hóa khóa chính `(player_id, season)`, đóng gói tiền xử lý bằng `ColumnTransformer` trong `scikit-learn` để tránh rò rỉ dữ liệu, và áp dụng biến đổi Log-Log giúp mô hình tuyến tính ổn định hơn trên dữ liệu tài chính bóng đá.
+
+---
+
+## 6. Cấu trúc thư mục
 
 ```text
 football-player-valuation/
@@ -105,7 +128,7 @@ football-player-valuation/
 
 ---
 
-## 6. Hướng dẫn cài đặt và chạy lại toàn bộ dự án
+## 7. Hướng dẫn cài đặt và chạy lại toàn bộ dự án
 
 ### Bước 1: Tạo môi trường Conda
 ```bash
