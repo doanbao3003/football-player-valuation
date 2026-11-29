@@ -16,7 +16,7 @@ Phân tích các yếu tố định giá cầu thủ bóng đá (thể hình, đ
 
 ---
 
-## 2. Dữ liệu & Công trình tham khảo (Dataset & Existing Work)
+## 2. Dữ liệu & Công trình tham khảo
 
 ### 2.1. Thông tin Dataset
 * **Tên bộ dữ liệu:** Football Data from Transfermarkt (`davidcariboo/player-scores`)
@@ -27,7 +27,7 @@ Phân tích các yếu tố định giá cầu thủ bóng đá (thể hình, đ
 * **Phương pháp thu thập & Động lực chọn dataset:** Dữ liệu được thu thập tự động từ Transfermarkt (`transfermarkt-datasets`). Nhóm chọn bộ dữ liệu này vì có cấu trúc đa bảng quan hệ thực tế, quy mô đủ lớn để khai thác cả phân tích thống kê lẫn dự báo chuỗi thời gian.
 * **7 file CSV sử dụng từ `data/raw/`:** `players.csv`, `player_valuations.csv`, `appearances.csv`, `games.csv`, `clubs.csv`, `competitions.csv`, `transfers.csv` *(tổng hợp thành `player_season.csv` gồm **313,494** dòng $\times$ **38** cột; không commit CSV lên Git)*.
 
-### 2.2. Khai báo các công trình / notebook công khai liên quan (Related Public Notebooks)
+### 2.2. Khai báo các công trình / notebook công khai liên quan
 * **Kho notebook công khai trên Kaggle của bộ dữ liệu:** [Kaggle Code — davidcariboo/player-scores](https://www.kaggle.com/datasets/davidcariboo/player-scores/code). Các phân tích phổ biến trên Kaggle với bộ dữ liệu Transfermarkt thường đi theo hai hướng:
   1. **EDA & Scouting đơn bảng:** Ghép `appearances` với `players` để xếp hạng ghi bàn/kiến tạo, hoặc lọc chỉ số `per-90` thô mà chưa kiểm soát bẫy cỡ mẫu nhỏ theo số phút thi đấu.
   2. **Dự đoán giá trị thị trường trên dữ liệu cắt ngang:** Dùng các mô hình cây (`XGBoost`, `LightGBM`, `Random Forest`) nhưng thường chia tập ngẫu nhiên (`train_test_split`) hoặc dùng chung các cột chụp tĩnh mới nhất.
@@ -94,7 +94,7 @@ Phân tích các yếu tố định giá cầu thủ bóng đá (thể hình, đ
 
 ### 5.3. Khó khăn gặp phải
 * **Đoàn Ngọc Bảo (`24120168`):** Khó khăn lớn nhất trong quá trình thực hiện là xử lý dữ liệu đa bảng và phát hiện các lỗi rò rỉ thời gian tiềm ẩn (như các trận đấu bù sau mốc `30/06` ở mùa COVID-19 hay sự chênh lệch giữa định giá cuối mùa với thời điểm chuyển nhượng). Qua vai trò xây dựng pipeline dữ liệu, phân tích Q3–Q4 và tích hợp toàn bộ notebook, bản thân rèn được tư duy kiểm soát chặt chẽ dữ liệu đầu vào, cách cô lập biến gây nhiễu bằng nhóm đối chứng đồng năng lực và viết kiểm thử đối chiếu tự động để đảm bảo mọi con số báo cáo đều tái lập được chính xác.
-* **Nguyễn Quang Phát (`24120117`):** Thách thức chính nằm ở việc chuẩn hóa chính xác độ tuổi theo từng mốc thời gian lịch sử (ngày định giá và ngày chốt mùa `30/06`) thay vì dùng tuổi tĩnh, cũng như phát hiện và khắc phục sai lệch chọn mẫu khi theo dõi quỹ đạo sự nghiệp trên bảng dữ liệu không cân bằng. Quá trình làm đồ án giúp hiểu sâu tầm quan trọng của việc giữ cố định nhóm quan sát (balanced cohort), lượng hóa độ bất định bằng Bootstrap CI và thực hành kiểm toán chéo toàn diện trước khi kết luận mô hình học máy.
+* **Nguyễn Quang Phát (`24120117`):** Thách thức chính nằm ở việc chuẩn hóa chính xác độ tuổi theo từng mốc thời gian lịch sử (ngày định giá và ngày chốt mùa `30/06`) thay vì dùng tuổi tĩnh, cũng như phát hiện và khắc phục sai lệch chọn mẫu khi theo dõi quỹ đạo sự nghiệp trên bảng dữ liệu không cân bằng. Quá trình làm đồ án giúp hiểu sâu tầm quan trọng của việc giữ cố định nhóm quan sát, lượng hóa độ bất định bằng Bootstrap CI và thực hành kiểm toán chéo toàn diện trước khi kết luận mô hình học máy.
 * **Huỳnh Chí Thoại (`24120457`):** Khó khăn gặp phải là làm sạch bảng chuyển nhượng có nhiều trường hợp khuyết hoặc không công bố phí, đồng bộ khóa ngoại khi tích hợp 5 bảng nền thành `player_season.csv`, và xử lý phân phối lệch phải cực nặng của biến mục tiêu giá trị cầu thủ. Từ đó học được cách thiết kế luồng tích hợp dữ liệu chuẩn hóa khóa chính `(player_id, season)`, đóng gói tiền xử lý bằng `ColumnTransformer` trong `scikit-learn` để tránh rò rỉ dữ liệu, và áp dụng biến đổi Log-Log giúp mô hình tuyến tính ổn định hơn trên dữ liệu tài chính bóng đá.
 * *Ghi chú sử dụng AI:* Chi tiết quá trình dùng công cụ LLM để hỗ trợ tra cứu khái niệm, cú pháp thư viện và gỡ lỗi của từng thành viên được ghi nhận trung thực trong [LLM_USAGE.md](LLM_USAGE.md).
 
